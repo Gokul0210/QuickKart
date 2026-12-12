@@ -1,0 +1,151 @@
+
+{
+  "source": "QuickKart Demo Data",
+  "updated_at": "2026-12-12T00:00:00Z",
+  "products": [
+    {
+      "platform": "Blinkit",
+      "name": "Amul Taaza Milk",
+      "quantity": "500 ml",
+      "price": 34,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "Zepto",
+      "name": "Amul Taaza Milk",
+      "quantity": "500 ml",
+      "price": 32,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "BigBasket",
+      "name": "Amul Taaza Milk",
+      "quantity": "500 ml",
+      "price": 35,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "Blinkit",
+      "name": "Tata Salt",
+      "quantity": "1 kg",
+      "price": 28,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "Zepto",
+      "name": "Tata Salt",
+      "quantity": "1 kg",
+      "price": 26,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "BigBasket",
+      "name": "Tata Salt",
+      "quantity": "1 kg",
+      "price": 29,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "Blinkit",
+      "name": "Aashirvaad Atta",
+      "quantity": "5 kg",
+      "price": 265,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "Zepto",
+      "name": "Aashirvaad Atta",
+      "quantity": "5 kg",
+      "price": 259,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "BigBasket",
+      "name": "Aashirvaad Atta",
+      "quantity": "5 kg",
+      "price": 270,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "Blinkit",
+      "name": "Fortune Sunflower Oil",
+      "quantity": "1 L",
+      "price": 145,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "Zepto",
+      "name": "Fortune Sunflower Oil",
+      "quantity": "1 L",
+      "price": 149,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "BigBasket",
+      "name": "Fortune Sunflower Oil",
+      "quantity": "1 L",
+      "price": 152,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "Blinkit",
+      "name": "Maggi Noodles",
+      "quantity": "70 g",
+      "price": 14,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "Zepto",
+      "name": "Maggi Noodles",
+      "quantity": "70 g",
+      "price": 15,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "BigBasket",
+      "name": "Maggi Noodles",
+      "quantity": "70 g",
+      "price": 16,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "Blinkit",
+      "name": "Britannia Bread",
+      "quantity": "400 g",
+      "price": 45,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "Zepto",
+      "name": "Britannia Bread",
+      "quantity": "400 g",
+      "price": 42,
+      "available": true,
+      "discount": 0
+    },
+    {
+      "platform": "BigBasket",
+      "name": "Britannia Bread",
+      "quantity": "400 g",
+      "price": 46,
+      "available": true,
+      "discount": 0
+    }
+  ]
+}

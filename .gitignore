@@ -1,0 +1,14 @@
+venv/
+.venv/
+node_modules/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+frontend/dist/
+frontend/test-results/
+
+data.txt

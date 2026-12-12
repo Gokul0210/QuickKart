@@ -1,0 +1,47 @@
+from flask_jwt_extended import JWTManager
+from auth import auth
+from flask import Flask, jsonify
+from flask_cors import CORS
+
+from config import Config
+from models import db
+from routes import api
+
+
+def create_app():
+
+    app = Flask(__name__)
+
+    app.config.from_object(Config)
+
+    CORS(app)
+
+    db.init_app(app)
+
+    JWTManager(app)
+    app.register_blueprint(auth)
+
+    app.register_blueprint(api)
+
+    with app.app_context():
+        db.create_all()
+
+    @app.errorhandler(404)
+    def not_found(error):
+        return jsonify({
+            "status": "error",
+            "message": "Resource not found"
+        }), 404
+
+    return app
+
+
+app = create_app()
+
+
+if __name__ == "__main__":
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=True
+    )
