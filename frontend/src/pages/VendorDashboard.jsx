@@ -42,6 +42,10 @@ function VendorDashboard({ onBack }) {
   const [form, setForm] = useState(emptyForm)
   const [editingId, setEditingId] = useState(null)
 
+  const [selectedImage, setSelectedImage] = useState(null)
+  const [imagePreview, setImagePreview] = useState('')
+  const [uploadingImage, setUploadingImage] = useState(false)
+
   // API REQUEST
   async function apiRequest(path, options = {}) {
     const response = await fetch(`${API}${path}`, {
@@ -215,19 +219,86 @@ function VendorDashboard({ onBack }) {
     }))
   }
 
+  // SELECT PRODUCT IMAGE
+  function handleImageChange(e) {
+    const file = e.target.files?.[0]
+
+    if (!file) return
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+
+    if (!allowedTypes.includes(file.type)) {
+      setError('Please select a JPG, PNG, or WEBP image.')
+      e.target.value = ''
+      return
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image size must be 5 MB or less.')
+      e.target.value = ''
+      return
+    }
+
+    setImagePreview((previousPreview) => {
+      if (previousPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(previousPreview)
+      }
+      return URL.createObjectURL(file)
+    })
+    setSelectedImage(file)
+    setError('')
+  }
+
+  // UPLOAD IMAGE TO CLOUDINARY
+  async function uploadImage() {
+    if (!selectedImage) {
+      return form.image_url
+    }
+
+    setUploadingImage(true)
+
+    try {
+      const imageData = new FormData()
+
+      imageData.append('file', selectedImage)
+      imageData.append('upload_preset', 'quickkart_products')
+
+      const response = await fetch(
+        'https://api.cloudinary.com/v1_1/m31pm5or/image/upload',
+        {
+          method: 'POST',
+          body: imageData,
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error?.message || 'Image upload failed.')
+      }
+
+      return data.secure_url
+    } finally {
+      setUploadingImage(false)
+    }
+  }
   // ADD OR UPDATE PRODUCT
+  
   async function saveProduct(e) {
     e.preventDefault()
     setError('')
     setMessage('')
 
-    const body = {
-      ...form,
-      price: Number(form.price),
-      stock: Number(form.stock),
-    }
-
     try {
+      const imageUrl = await uploadImage()
+
+      const body = {
+        ...form,
+        image_url: imageUrl,
+        price: Number(form.price),
+        stock: Number(form.stock),
+      }
+
       const path = editingId
         ? `/vendor/products/${editingId}`
         : '/vendor/products'
@@ -240,12 +311,22 @@ function VendorDashboard({ onBack }) {
       setMessage(data.message || 'Product saved successfully.')
       setForm(emptyForm)
       setEditingId(null)
+      setSelectedImage(null)
+      setImagePreview((previousPreview) => {
+        if (previousPreview.startsWith('blob:')) {
+          URL.revokeObjectURL(previousPreview)
+        }
+        return ''
+      })
+      const fileInput = document.getElementById('vendor-product-image')
+      if (fileInput) fileInput.value = ''
 
       await loadProducts()
     } catch (err) {
       setError(err.message)
     }
   }
+
 
   // EDIT PRODUCT
   function editProduct(product) {
@@ -260,6 +341,8 @@ function VendorDashboard({ onBack }) {
       stock: String(product.stock ?? ''),
       image_url: product.image_url || '',
     })
+    setSelectedImage(null)
+    setImagePreview(product.image_url || '')
 
     setSection('products')
     setMessage('')
@@ -693,20 +776,38 @@ function VendorDashboard({ onBack }) {
                   required
                 />
 
-                <label>Image URL (optional)</label>
+                <label>Upload Product Image</label>
+
                 <input
-                  name="image_url"
-                  type="url"
-                  value={form.image_url}
-                  onChange={handleFormChange}
+                  id="vendor-product-image"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                  onChange={handleImageChange}
                 />
+                <small>JPG, PNG, or WEBP. Maximum size: 5 MB.</small>
+
+                {imagePreview && (
+                  <div className="vendor-image-preview">
+                    <img
+                      src={imagePreview}
+                      alt="Product preview"
+                      style={{
+                        width: '150px',
+                        height: '150px',
+                        objectFit: 'contain',
+                      }}
+                    />
+                  </div>
+                )}
 
                 <div className="vendor-form-actions">
 
-                  <button type="submit">
-                    {editingId
-                      ? 'Update Product'
-                      : 'Add Product'}
+                  <button type="submit" disabled={uploadingImage}>
+                    {uploadingImage
+                      ? 'Uploading Image...'
+                      : editingId
+                        ? 'Update Product'
+                        : 'Add Product'}
                   </button>
 
                   {editingId && (
@@ -716,6 +817,15 @@ function VendorDashboard({ onBack }) {
                       onClick={() => {
                         setEditingId(null)
                         setForm(emptyForm)
+                        setSelectedImage(null)
+                        setImagePreview((previousPreview) => {
+                          if (previousPreview.startsWith('blob:')) {
+                            URL.revokeObjectURL(previousPreview)
+                          }
+                          return ''
+                        })
+                        const fileInput = document.getElementById('vendor-product-image')
+                        if (fileInput) fileInput.value = ''
                       }}
                     >
                       Cancel
