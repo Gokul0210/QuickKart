@@ -1,8 +1,39 @@
 
-from models import db, Product, Platform, ProductPrice
+import os
+
+from werkzeug.security import generate_password_hash
+
+from models import db, Product, Platform, ProductPrice, User
 
 
 def seed_database():
+    # Create the admin account if configured and not already present.
+    admin_email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+    admin_password = os.environ.get("ADMIN_PASSWORD", "")
+    admin_name = os.environ.get("ADMIN_NAME", "QuickKart Admin")
+
+    if admin_email and admin_password:
+        admin = User.query.filter_by(email=admin_email).first()
+
+        if admin is None:
+            admin = User(
+                name=admin_name,
+                email=admin_email,
+                password_hash=generate_password_hash(admin_password),
+                role="admin"
+            )
+            db.session.add(admin)
+            print("QuickKart admin account created.")
+        elif admin.role != "admin":
+            raise ValueError(
+                "ADMIN_EMAIL belongs to an existing non-admin account. "
+                "Use a different admin email."
+            )
+        else:
+            print("QuickKart admin account already exists.")
+    else:
+        print("Admin account not created: ADMIN_EMAIL or ADMIN_PASSWORD is missing.")
+
     sample_products = [
         {
             "name": "Amul Taaza Milk",
@@ -92,4 +123,4 @@ def seed_database():
             product_price.delivery_time = "12 min"
 
     db.session.commit()
-    print("QuickKart demo products seeded successfully.")
+    print("QuickKart demo products and admin seeding completed.")
