@@ -1,13 +1,23 @@
+
 import os
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 class Config:
+    database_url = os.environ.get("DATABASE_URL")
+
+    if database_url and database_url.startswith("postgres://"):
+        database_url = database_url.replace(
+            "postgres://", "postgresql://", 1
+        )
+
     SQLALCHEMY_DATABASE_URI = (
-        "sqlite:///" + os.path.join(BASE_DIR, "quickkart.db")
+        database_url
+        or "sqlite:///" + os.path.join(BASE_DIR, "quickkart.db")
     )
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     JWT_SECRET_KEY = os.environ.get("QUICKKART_JWT_SECRET")
+
     JWT_ACCESS_TOKEN_EXPIRES = False
