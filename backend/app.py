@@ -8,6 +8,7 @@ from flask_cors import CORS
 from config import Config
 from models import db
 from routes import api
+from seed import seed_database
 
 
 def create_app():
@@ -27,6 +28,9 @@ def create_app():
 
     with app.app_context():
         db.create_all()
+
+        if os.environ.get("SEED_DEMO_DATA", "false").lower() == "true":
+            seed_database()
 
     @app.errorhandler(404)
     def not_found(error):
